@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Соловьёв • Подобашин • Анохин | Три пути к успеху</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Базовые стили и переменные */
+        :root {
+            --primary-blue: #1e40af; /* Tailwind: blue-700 */
+            --accent-red: #dc2626; /* Tailwind: red-600 */
+            --bg-light: #f8fafc; /* Tailwind: slate-50 */
+            --header-height: 4rem; /* 64px */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: #1f2937;
+        }
+
+        /* Плавный скролл */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Отступ для фиксированной шапки */
+        section:not(#hero) {
+            padding-top: calc(var(--header-height) + 2rem); /* 4rem + 2rem */
+            scroll-margin-top: var(--header-height);
+        }
+
+        /* --- Hero Section - Анимированные волны (SVG) --- */
+        .hero-waves-container {
+            position: relative;
+            background: linear-gradient(135deg, var(--primary-blue), #1d4ed8);
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: var(--header-height);
+        }
+
+        .hero-waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 15vh;
+            min-height: 100px;
+        }
+
+        .wave-path {
+            animation: move-wave 20s linear infinite;
+        }
+
+        .wave-path.slow {
+            animation-duration: 30s;
+            opacity: 0.5;
+        }
+
+        @keyframes move-wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* --- Аватарки --- */
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            cursor: pointer;
+        }
+
+        .avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Анимация появления (Intersection Observer) --- */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: opacity, transform;
+        }
+
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Фиксированная шапка (Навигация) --- */
+        .fixed-nav {
+            z-index: 50;
+            height: var(--header-height);
+            box-shadow: 0 2px 4px 0 rgba(0,0,0,0.1);
+        }
+        
+        /* Dropdown/Submenu styles */
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-menu {
+            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* --- Мобильное меню --- */
+        .mobile-menu-overlay {
+            z-index: 90;
+        }
+
+        .mobile-menu-content {
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .mobile-menu-content.open {
+            transform: translateX(0);
+        }
+
+        /* --- Модальное окно --- */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        .modal-close {
+            transition: color 0.2s;
+        }
+        .modal-close:hover {
+            color: var(--accent-red);
+        }
+
+        /* --- Карта SVG (заглушка) --- */
+        .map-svg-placeholder {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            background-color: #e2e8f0;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body id="home">
+
+    <header class="fixed-nav fixed top-0 left-0 w-full bg-white bg-opacity-95 backdrop-blur-sm">
+        <div class="container mx-auto px-4 h-full flex items-center justify-between">
+            <a href="#home" class="text-xl font-extrabold text-gray-900 transition hover:text-red-600">
+                ТМА
+            </a>
+            
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#home" class="text-gray-600 hover:text-blue-700 transition duration-150">Главная</a>
+                
+                <div class="dropdown relative group">
+                    <button class="flex items-center text-gray-600 hover:text-blue-700 transition duration-150">
+                        Соловьёв <span class="ml-1 text-xs">▼</span>
+                    </button>
+                    <div class="dropdown-menu absolute top-full mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block pointer-events-auto">
+                        <a href="#solovyev-about" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Кто я</a>
+                        <a href="#solovyev-portfolio" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Управление капиталом</a>
+                        <a href="#solovyev-algo" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Алготрейдинг</a>
+                        <a href="#solovyev-education" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Обучение</a>
+                    </div>
+                </div>
+
+                <div class="dropdown relative group">
+                    <button class="flex items-center text-gray-600 hover:text-blue-700 transition duration-150">
+                        Подобашин <span class="ml-1 text-xs">▼</span>
+                    </button>
+                    <div class="dropdown-menu absolute top-full mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block pointer-events-auto">
+                        <a href="#podobashin-about" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Владелец</a>
+                        <a href="#podobashin-delivery" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Мебель под ключ</a>
+                        <a href="#podobashin-office" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Офисы и кухни</a>
+                    </div>
+                </div>
+
+                <div class="dropdown relative group">
+                    <button class="flex items-center text-gray-600 hover:text-blue-700 transition duration-150">
+                        Анохин <span class="ml-1 text-xs">▼</span>
+                    </button>
+                    <div class="dropdown-menu absolute top-full mt-2 w-48 bg-white rounded-lg shadow-xl py-2 hidden group-hover:block pointer-events-auto">
+                        <a href="#anokhin-about" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Основатель</a>
+                        <a href="#anokhin-franchise" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Франшиза</a>
+                        <a href="#anokhin-recipe" class="block px-4 py-2 text-gray-700 hover:bg-blue-50">Рецепт</a>
+                    </div>
+                </div>
+
+                <a href="#contact" class="text-gray-600 hover:text-blue-700 transition duration-150">Контакты</a>
+            </nav>
+
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md hover:bg-gray-100 transition duration-150">
+                <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay fixed inset-0 bg-black bg-opacity-50 hidden" onclick="closeMobileMenu()"></div>
+    <div id="mobile-menu-content" class="mobile-menu-content fixed top-0 right-0 h-full w-64 bg-white shadow-2xl p-6 overflow-y-auto">
+        <div class="flex justify-end">
+            <button onclick="closeMobileMenu()" class="text-gray-500 hover:text-red-600 transition">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <nav class="flex flex-col space-y-4 mt-6 text-lg font-medium">
+            <a href="#home" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition">Главная</a>
+            <hr class="border-gray-200">
+
+            <p class="text-gray-500 mt-4 mb-2">Соловьёв Александр (Трейдинг)</p>
+            <a href="#solovyev-about" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Кто я</a>
+            <a href="#solovyev-portfolio" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Управление капиталом</a>
+            <a href="#solovyev-algo" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Алготрейдинг</a>
+            <a href="#solovyev-education" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Обучение</a>
+            
+            <hr class="border-gray-200">
+
+            <p class="text-gray-500 mt-4 mb-2">Подобашин Вадим (Мебель)</p>
+            <a href="#podobashin-about" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Владелец</a>
+            <a href="#podobashin-delivery" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Мебель под ключ</a>
+            <a href="#podobashin-office" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Офисы и кухни</a>
+
+            <hr class="border-gray-200">
+
+            <p class="text-gray-500 mt-4 mb-2">Анохин Антон (Чебуреки)</p>
+            <a href="#anokhin-about" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Основатель</a>
+            <a href="#anokhin-franchise" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Франшиза</a>
+            <a href="#anokhin-recipe" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition ml-4">Рецепт</a>
+
+            <hr class="border-gray-200">
+            <a href="#contact" onclick="closeMobileMenu()" class="text-gray-800 hover:text-blue-700 transition mt-4">Контакты</a>
+        </nav>
+    </div>
+
+    <section id="hero" class="hero-waves-container text-white py-20 md:py-32">
+        <div class="container mx-auto px-6 text-center z-20 relative">
+            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight mb-4">
+                Соловьёв • Подобашин • Анохин
+            </h1>
+            <p class="text-xl sm:text-2xl font-light mb-12 opacity-90">
+                Трейдинг. Мебель. Чебуреки. Три пути к успеху.
+            </p>
+
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-12 md:space-y-0 md:space-x-16">
+                
+                <div class="flex flex-col items-center">
+                    <img src="photo_2025-11-14_12-04-52.jpg" 
+                             id="avatar-solovyev"
+                             alt="Соловьёв Александр" 
+                             class="avatar mb-4" 
+                             onclick="openModal(this)">
+                    <p class="text-xl font-semibold mb-2">Соловьёв Александр</p>
+                    <a href="#solovyev-about" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                        Трейдинг →
+                    </a>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="photo_2025-11-14_12-35-56.jpg" 
+                             id="avatar-podobashin"
+                             alt="Подобашин Вадим" 
+                             class="avatar mb-4"
+                             onclick="openModal(this)">
+                    <p class="text-xl font-semibold mb-2">Подобашин Вадим</p>
+                    <a href="#podobashin-about" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                        Мебель →
+                    </a>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="photo_2025-11-14_12-36-04.jpg" 
+                             id="avatar-anokhin"
+                             alt="Анохин Антон" 
+                             class="avatar mb-4"
+                             onclick="openModal(this)">
+                    <p class="text-xl font-semibold mb-2">Анохин Антон</p>
+                    <a href="#anokhin-about" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                        Чебуреки →
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        
+        <svg class="hero-waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+            viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.7)" class="wave-path slow" />
+                <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.5)" class="wave-path" />
+                <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.3)" class="wave-path slow" />
+                <use xlink:href="#gentle-wave" x="48" y="7" fill="#f8fafc" class="wave-path" />
+            </g>
+        </svg>
+    </section>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        
+        <h2 class="text-4xl font-bold text-center text-blue-700 mb-16 fade-in-section is-visible">
+            Соловьёв Александр. Трейдинг: 4 шага к прибыли
+        </h2>
+
+        <section id="solovyev-about" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-blue-700">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">1. Кто я: Профессиональный трейдер</h3>
+            <div class="flex flex-col md:flex-row items-start md:space-x-8">
+                <img src="photo_2025-11-14_12-04-52.jpg" id="section-solovyev-about-img" alt="Соловьёв Александр" class="w-32 h-32 md:w-40 md:h-40 avatar-section flex-shrink-0 mb-4 md:mb-0 rounded-full shadow-lg" onclick="openModal(this)">
+                <div class="text-lg">
+                    <p class="mb-4 text-gray-600">
+                        Александр Соловьёв — профессиональный трейдер с более чем **10-летним опытом** работы на международных финансовых рынках. Специализируется на высокочастотной торговле и управлении крупным капиталом.
+                    </p>
+                    <p class="font-medium text-blue-700">
+                        Миссия: Демократизировать доступ к эффективным торговым стратегиям.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="solovyev-portfolio" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">2. Управление капиталом: Инвестиции для партнеров</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Предлагаем доверительное управление активами с фокусом на консервативные, но доходные стратегии. Наша цель — стабильный рост при минимальных рисках.
+            </p>
+            <ul class="list-disc list-inside text-lg font-medium space-y-2 ml-4">
+                <li><strong class="text-blue-700">Средняя годовая доходность:</strong> 18–25%</li>
+                <li><strong class="text-blue-700">Минимальный порог входа:</strong> от 5 млн ₽</li>
+                <li><strong class="text-blue-700">Прозрачность:</strong> Ежемесячная отчетность по результатам.</li>
+            </ul>
+        </section>
+
+        <section id="solovyev-algo" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-blue-700">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">3. Алготрейдинг: Роботы 24/7</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Использование передовых алгоритмических систем позволяет нам устранить человеческий фактор и торговать с высокой точностью круглосуточно.
+            </p>
+            <ul class="list-disc list-inside text-lg font-medium space-y-2 ml-4">
+                <li><strong class="text-red-600">Скорость:</strong> Миллисекундные операции.</li>
+                <li><strong class="text-red-600">Эффективность:</strong> Торговые роботы работают 24/7.</li>
+                <li><strong class="text-red-600">Технологии:</strong> Python, ML и нейронные сети для прогнозирования рынка.</li>
+            </ul>
+        </section>
+
+        <section id="solovyev-education" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">4. Обучение: Курс «Трейдер с нуля»</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Наш авторская программа позволяет освоить профессию трейдера и начать прибыльную торговлю всего за 3 месяца.
+            </p>
+            <p class="text-lg font-medium text-blue-700">
+                От основ технического анализа до сложных стратегий и риск-менеджмента.
+            </p>
+        </section>
+
+        <h2 class="text-4xl font-bold text-center text-blue-700 mt-24 mb-16 fade-in-section">
+            Подобашин Вадим. Мебель: Стиль, Качество, Сроки
+        </h2>
+
+        <section id="podobashin-about" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">5. Владелец: Опыт IKEA-франшизы</h3>
+            <div class="flex flex-col md:flex-row items-start md:space-x-8">
+                <img src="photo_2025-11-14_12-35-56.jpg" id="section-podobashin-about-img" alt="Подобашин Вадим" class="w-32 h-32 md:w-40 md:h-40 avatar-section flex-shrink-0 mb-4 md:mb-0 rounded-full shadow-lg" onclick="openModal(this)">
+                <div class="text-lg">
+                    <p class="mb-4 text-gray-600">
+                        Вадим Подобашин — эксперт в области современного интерьерного дизайна и производства мебели. Стоял у истоков развития крупнейшей мебельной франшизы в России.
+                    </p>
+                    <p class="font-medium text-blue-700">
+                        Мы сохранили шведские стандарты качества, адаптировав их под локальный рынок.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="podobashin-delivery" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-blue-700">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">6. Мебель под ключ: Скорость и комфорт</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Мы берем на себя весь цикл работ: от разработки 3D-проекта и замеров до производства, доставки и монтажа.
+            </p>
+            <ul class="list-disc list-inside text-lg font-medium space-y-2 ml-4">
+                <li><strong class="text-red-600">Сроки:</strong> 14 дней от проекта до монтажа.</li>
+                <li><strong class="text-red-600">Гарантия:</strong> 5 лет на все материалы и работы.</li>
+                <li><strong class="text-red-600">Материалы:</strong> Только экологичные европейские компоненты.</li>
+            </ul>
+        </section>
+
+        <section id="podobashin-office" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">7. Офисы и кухни: Профессиональные решения</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Специальные условия для корпоративных клиентов и застройщиков на комплексное оснащение офисных пространств и кухонных зон.
+            </p>
+            <ul class="list-disc list-inside text-lg font-medium space-y-2 ml-4">
+                <li><strong class="text-blue-700">Оптовые скидки:</strong> до 30% на крупные заказы.</li>
+                <li><strong class="text-blue-700">Комплектация:</strong> Полное оснащение по вашему ТЗ.</li>
+            </ul>
+        </section>
+
+        <h2 class="text-4xl font-bold text-center text-blue-700 mt-24 mb-16 fade-in-section">
+            Анохин Антон. «Чебуречная №1»: Вкус успеха
+        </h2>
+
+        <section id="anokhin-about" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-blue-700">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">8. Основатель: Вкус детства, масштаб бизнеса</h3>
+            <div class="flex flex-col md:flex-row items-start md:space-x-8">
+                <img src="photo_2025-11-14_12-36-04.jpg" id="section-anokhin-about-img" alt="Анохин Антон" class="w-32 h-32 md:w-40 md:h-40 avatar-section flex-shrink-0 mb-4 md:mb-0 rounded-full shadow-lg" onclick="openModal(this)">
+                <div class="text-lg">
+                    <p class="mb-4 text-gray-600">
+                        Антон Анохин — создатель сети быстрого питания **«Чебуречная №1»**. Превратил ностальгический продукт в высокодоходный и масштабируемый бизнес.
+                    </p>
+                    <p class="font-medium text-red-600">
+                        Наша цель — сделать чебурек самым популярным стритфудом в стране.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="anokhin-franchise" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">9. Франшиза: Готовый бизнес с быстрой окупаемостью</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Присоединяйтесь к крупнейшей сети чебуречных в стране. Мы предоставляем полный пакет поддержки, от выбора локации до обучения персонала.
+            </p>
+            <ul class="list-disc list-inside text-lg font-medium space-y-2 ml-4">
+                <li><strong class="text-blue-700">Сеть:</strong> Более 150 успешно работающих точек.</li>
+                <li><strong class="text-blue-700">Окупаемость:</strong> Средний срок 7 месяцев.</li>
+                <li><strong class="text-blue-700">Поддержка:</strong> Маркетинг, поставки, обучение.</li>
+            </ul>
+        </section>
+
+        <section id="anokhin-recipe" class="fade-in-section max-w-4xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-blue-700">
+            <h3 class="text-3xl font-semibold text-gray-800 mb-6 border-b pb-3">10. Чебурек как искусство: Авторская рецептура</h3>
+            <p class="text-lg text-gray-600 mb-4">
+                Наш чебурек — это результат многолетних экспериментов. Мы используем уникальное тончайшее тесто, секретный бульон и только свежее мясо.
+            </p>
+            <p class="text-lg font-medium text-red-600">
+                Гарантия: самый сочный чебурек, который вы когда-либо пробовали.
+            </p>
+        </section>
+
+    </main>
+
+    <section id="contact" class="bg-gray-100 py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 fade-in-section">
+            <h2 class="text-4xl font-bold text-center text-blue-700 mb-12">Свяжитесь с нами</h2>
+            <div class="flex flex-wrap lg:flex-nowrap gap-10 max-w-6xl mx-auto">
+                
+                <div class="w-full lg:w-1/2 bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+                    <h3 class="text-2xl font-semibold mb-6">Оставить заявку</h3>
+                    <form id="contact-form" onsubmit="handleFormSubmit(event)">
+                        <div class="mb-4">
+                            <label for="name" class="block text-gray-700 text-sm font-medium mb-2">Имя</label>
+                            <input type="text" id="name" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                        </div>
+                        <div class="mb-4">
+                            <label for="phone" class="block text-gray-700 text-sm font-medium mb-2">Телефон</label>
+                            <input type="tel" id="phone" name="phone" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                        </div>
+                        <div class="mb-6">
+                            <label for="message" class="block text-gray-700 text-sm font-medium mb-2">Сообщение</label>
+                            <textarea id="message" name="message" rows="4" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300 transform hover:scale-[1.01]">
+                            Отправить заявку
+                        </button>
+                    </form>
+                </div>
+
+                <div class="w-full lg:w-1/2 space-y-8">
+                    <div class="bg-white p-8 rounded-xl shadow-2xl border-t-4 border-blue-700">
+                        <h3 class="text-2xl font-semibold mb-4">Наши каналы</h3>
+                        <div class="flex space-x-4">
+                            <a href="#" class="p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition duration-150 shadow-md">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.5l-1.9 14.2c-.1 1-.5 1.3-1.4.8l-4.5-3.3-2.1 2-1.9 1.8c-.4.4-.8.5-1.2.1-.5-.4-.4-.8 0-1.2L9.4 12 4.9 8.6c-1-.7-1-.9 0-1.4l15.9-6c.9-.4 1.4-.1 1.4.7l.1.3-2.4 13.5c-.2 1.1-1.2 1.9-2.3 1.9h-.1c-1 0-1.9-.7-2.1-1.7L12 9.2c-.1-.7-.8-1.2-1.5-.9l-5.6 3.2c-.7.4-1.5.3-2.1-.2L1.5 12c-.7-.5-.9-1.2-.5-1.9l16.8-6.4c.5-.2 1.1-.1 1.5.3z"/></svg>
+                            </a>
+                            <a href="#" class="p-3 bg-green-500 hover:bg-green-600 text-white rounded-full transition duration-150 shadow-md">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 0C5.372 0 0 5.372 0 12.001c0 2.083.547 4.047 1.503 5.766L.01 23.99l6.196-1.49c1.62.884 3.447 1.353 5.795 1.488 6.627 0 12.001-5.372 12.001-12.001C24.002 5.372 18.63 0 12.001 0zm7.1 17.567c-.2-.11-.47-.205-.72-.303-1.07-.39-3.085-1.127-3.56-1.258-.474-.132-.82-.198-1.166.198-.346.395-1.348 1.55-1.644 1.86-.3.308-.602.346-1.115.132-1.745-.66-4.14-2.548-5.17-4.223-.523-.846-.05-1.306.46-1.815.42-.42.827-.99 1.115-1.305.286-.316.319-.57.475-.89.155-.32.077-.6-.048-.847-.123-.247-.47-.594-.657-.99-.187-.396-.1-.33.023-.62.124-.29 1.09-2.583 1.25-3.17.16-.587.078-.88-.047-.89-.123-.008-.26-.003-.4-.003-.135 0-.28.02-.423.02C8.36 5.8 8.082 5.77 7.7 6.16c-.475.474-1.28 1.25-1.28 2.85 0 1.6.84 3.3 1.21 3.73.37.43 2.15 3.127 5.186 4.38 3.038 1.253 3.038.835 3.55 1.09.513.255 3.32.748 3.86.643.54-.105.86-.61.984-1.14.122-.53.122-.98.08-1.09-.04-.11-.157-.17-.33-.26z"/></svg>
+                            </a>
+                            <a href="mailto:example@mail.com" class="p-3 bg-red-600 hover:bg-red-700 text-white rounded-full transition duration-150 shadow-md">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-xl shadow-2xl border-t-4 border-red-600">
+                        <h3 class="text-2xl font-semibold mb-4">Наше расположение (Москва)</h3>
+                        <div class="map-svg-placeholder flex items-center justify-center text-gray-500 text-center font-semibold">
+                            Место для интерактивной карты (Яндекс/Google)
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2025 Соловьёв • Подобашин • Анохин. Все права защищены.</p>
+            <p class="mt-2 text-gray-400">Сайт создан для демонстрации трех направлений бизнеса.</p>
+        </div>
+    </footer>
+
+    <div id="image-modal" class="modal-overlay fixed inset-0 flex items-center justify-center hidden transition-opacity duration-300" onclick="closeModal()">
+        <div class="relative p-4" onclick="event.stopPropagation()">
+            <button class="modal-close absolute top-0 right-0 m-4 text-white text-3xl font-bold p-2" onclick="closeModal()">
+                &times;
+            </button>
+            <img id="modal-image" src="" alt="Full size image" class="modal-content rounded-lg shadow-2xl">
+        </div>
+    </div>
+
+    <script>
+        // Функция для открытия модального окна
+        function openModal(imgElement) {
+            const modal = document.getElementById('image-modal');
+            const modalImg = document.getElementById('modal-image');
+            
+            // Получаем путь к изображению из атрибута src
+            modalImg.src = imgElement.src; 
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Запретить скролл основного контента
+        }
+
+        // Функция для закрытия модального окна
+        function closeModal() {
+            const modal = document.getElementById('image-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- Intersection Observer (Анимация появления) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.fade-in-section');
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1, // Срабатывает, когда 10% элемента видно
+            });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // Инициализация первой секции сразу видимой
+            document.querySelector('.fade-in-section.is-visible')?.classList.add('is-visible');
+            
+            // --- Мобильное меню ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenuContent = document.getElementById('mobile-menu-content');
+            const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+
+            mobileMenuButton.addEventListener('click', openMobileMenu);
+        });
+        
+        function openMobileMenu() {
+            const mobileMenuContent = document.getElementById('mobile-menu-content');
+            const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+            mobileMenuContent.classList.add('open');
+            mobileMenuOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            const mobileMenuContent = document.getElementById('mobile-menu-content');
+            const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+            mobileMenuContent.classList.remove('open');
+            mobileMenuOverlay.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- Форма обратной связи (Заглушка) ---
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            alert('Ваша заявка отправлена! Мы свяжемся с вами в ближайшее время.');
+            document.getElementById('contact-form').reset();
+        }
+    </script>
+</body>
+</html>
